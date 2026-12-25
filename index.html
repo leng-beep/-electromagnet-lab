@@ -1,0 +1,2741 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>超級電磁鐵實驗室｜國小高年級自然科互動模擬</title>
+  <meta name="description" content="專為國小高年級自然科設計的互動式電磁鐵虛擬實驗室：觀察電流方向、安培右手定則、指北針偏轉、線圈圈數與電池串聯對磁力的影響，並支援一鍵實驗紀錄。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e293b'/%3E%3Crect x='4' y='12' width='24' height='8' rx='3' fill='%23cbd5e1'/%3E%3Cpath d='M9 11L11 21M13 11L15 21M17 11L19 21M21 11L23 21' stroke='%23f59e0b' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='6' cy='16' r='2.2' fill='%233b82f6'/%3E%3Ccircle cx='26' cy='16' r='2.2' fill='%23ef4444'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f6f3ec;
+      --bg-card: #ffffff;
+      --bg-stage: #fbfaf6;
+      --bg-muted: #efeae0;
+      --border: #ddd5c5;
+      --border-strong: #c7bba4;
+      --text-main: #1e293b;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+
+      --red: #dc2626;
+      --red-light: #fee2e2;
+      --red-dark: #991b1b;
+
+      --blue: #2563eb;
+      --blue-light: #dbeafe;
+      --blue-dark: #1e40af;
+
+      --green: #059669;
+      --green-light: #d1fae5;
+      --green-dark: #065f46;
+
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --amber-dark: #92400e;
+
+      --copper: #b85a1d;
+      --copper-light: #ffedd5;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-sm: 0 2px 6px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 41, 59, 0.08);
+      --shadow-btn: 0 4px 0 rgba(15, 23, 42, 0.14);
+      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at top center, #fffdf8 0%, var(--bg-page) 60%, #eee8dc 100%);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .lab-header {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(30, 41, 59, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .brand-title p {
+      margin: 2px 0 0;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      appearance: none;
+      border: 2px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      min-height: 42px;
+      touch-action: manipulation;
+    }
+
+    .chip-btn:hover {
+      background: var(--bg-muted);
+    }
+
+    .chip-btn:active {
+      transform: translateY(1px);
+    }
+
+    .chip-btn.active {
+      background: #1e293b;
+      border-color: #1e293b;
+      color: #fff;
+    }
+
+    /* Main Stage Card */
+    .stage-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: #f5f1e8;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .status-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .status-light {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #94a3b8;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px #94a3b8;
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .status-light.on {
+      background: #10b981;
+      box-shadow: 0 0 0 2px #059669, 0 0 12px rgba(16, 185, 129, 0.75);
+    }
+
+    .stage-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .stage-canvas-wrap {
+      position: relative;
+      background: linear-gradient(180deg, #fffdf9 0%, #f7f4ec 78%, #ebe4d6 100%);
+      padding: 8px 10px 6px;
+      user-select: none;
+    }
+
+    #lab-stage {
+      width: 100%;
+      height: auto;
+      display: block;
+      max-height: 540px;
+      touch-action: manipulation;
+    }
+
+    /* Right-Hand Rule Helper Strip */
+    .rhr-drawer {
+      display: none;
+      margin: 0 16px 14px;
+      padding: 12px 16px;
+      background: #fffbeb;
+      border: 2px solid #f59e0b;
+      border-radius: var(--radius-md);
+      color: #78350f;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .rhr-drawer.open {
+      display: flex;
+    }
+
+    .rhr-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      flex-shrink: 0;
+    }
+
+    .rhr-text {
+      flex: 1;
+      min-width: 220px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+
+    .rhr-text strong {
+      color: #92400e;
+    }
+
+    .rhr-dynamic {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid #f59e0b;
+      color: var(--text-main);
+      font-weight: 900;
+    }
+
+    /* Live Readout Strip */
+    .readout-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 16px 16px;
+      background: #f5f1e8;
+      border-top: 2px solid var(--border);
+    }
+
+    .readout-box {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .readout-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .readout-value {
+      font-size: clamp(1rem, 1.8vw, 1.28rem);
+      font-weight: 900;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    .readout-value.clips-big {
+      color: var(--amber-dark);
+      font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+    }
+
+    /* Control Panel */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1.15fr 1.35fr 1fr;
+      gap: 14px;
+    }
+
+    .ctrl-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ctrl-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .ctrl-sub {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .big-btn {
+      appearance: none;
+      border: 2.5px solid transparent;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 13px 14px;
+      min-height: 60px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    .big-btn:hover {
+      filter: brightness(1.04);
+    }
+
+    .big-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.14);
+    }
+
+    .btn-power-off {
+      background: #e2e8f0;
+      color: #1e293b;
+      border-color: #94a3b8;
+    }
+
+    .btn-power-on {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border-color: #047857;
+    }
+
+    .btn-polarity {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      border-color: #d97706;
+    }
+
+    .seg-group {
+      display: grid;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .seg-group.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .seg-group.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: 2.5px solid var(--border-strong);
+      background: #faf8f4;
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      padding: 10px 6px;
+      min-height: 60px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 3px 0 rgba(15, 23, 42, 0.08);
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .seg-btn small {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .seg-btn:hover {
+      background: var(--bg-muted);
+    }
+
+    .seg-btn:active {
+      transform: translateY(2px);
+    }
+
+    .seg-btn.selected-copper {
+      background: linear-gradient(180deg, #c96a2b 0%, #9a4511 100%);
+      border-color: #78350f;
+      color: #fff;
+      box-shadow: 0 3px 0 #5c2808;
+    }
+
+    .seg-btn.selected-blue {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border-color: #1e3a8a;
+      color: #fff;
+      box-shadow: 0 3px 0 #172554;
+    }
+
+    .ctrl-hint {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      text-align: center;
+      min-height: 1.25em;
+    }
+
+    /* Record Action Bar */
+    .record-cta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(90deg, #eff6ff 0%, #ffffff 60%, #f0fdf4 100%);
+      border: 2px solid #93c5fd;
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .record-cta-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .record-cta-info strong {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #1e3a8a;
+    }
+
+    .record-cta-info span {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .btn-record {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff;
+      border-color: #1e3a8a;
+      padding: 12px 24px;
+      min-height: 54px;
+      font-size: 1.08rem;
+      white-space: nowrap;
+    }
+
+    /* Lower Sections: Table + Quiz/Missions */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 14px 18px;
+      background: #f5f1e8;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-small {
+      appearance: none;
+      border: 1.5px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-sub);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      min-height: 36px;
+      touch-action: manipulation;
+    }
+
+    .btn-small:hover {
+      background: #fee2e2;
+      color: var(--red-dark);
+      border-color: #fca5a5;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.log-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 0.9rem;
+    }
+
+    table.log-table th {
+      background: #fbf9f4;
+      color: var(--text-sub);
+      font-weight: 900;
+      padding: 11px 10px;
+      text-align: center;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    table.log-table td {
+      padding: 10px 8px;
+      text-align: center;
+      border-bottom: 1px solid #ece6da;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    table.log-table tr.new-row {
+      animation: rowFlash 1s ease;
+    }
+
+    @keyframes rowFlash {
+      0% { background-color: #dbeafe; }
+      100% { background-color: transparent; }
+    }
+
+    .empty-row td {
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .pill-on {
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .pill-off {
+      background: #e2e8f0;
+      color: #475569;
+    }
+
+    .pill-red {
+      background: var(--red-light);
+      color: var(--red-dark);
+    }
+
+    .pill-blue {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+    }
+
+    .pill-amber {
+      background: var(--amber-light);
+      color: var(--amber-dark);
+    }
+
+    .del-row-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .del-row-btn:hover {
+      background: #fee2e2;
+      color: var(--red);
+    }
+
+    .summary-bar {
+      padding: 12px 16px;
+      background: #fcfaf5;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Missions & Quiz */
+    .panel-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mission-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mission-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #faf8f4;
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mission-item.done {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .mission-check {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .mission-item.done .mission-check {
+      background: #10b981;
+      border-color: #059669;
+      color: #fff;
+    }
+
+    .quiz-box {
+      border-top: 2px dashed var(--border);
+      padding-top: 12px;
+    }
+
+    .quiz-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 900;
+      font-size: 0.96rem;
+    }
+
+    .quiz-question {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: var(--text-main);
+      margin: 0 0 10px;
+      line-height: 1.45;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt {
+      appearance: none;
+      border: 2px solid var(--border-strong);
+      background: #fff;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--bg-muted);
+    }
+
+    .quiz-opt.correct {
+      background: #d1fae5;
+      border-color: #059669;
+      color: #065f46;
+    }
+
+    .quiz-opt.wrong {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+
+    .quiz-feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+      line-height: 1.45;
+    }
+
+    .quiz-feedback.show {
+      display: block;
+    }
+
+    .quiz-feedback.ok {
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+    }
+
+    .quiz-feedback.bad {
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .quiz-nav {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #1e293b;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.96rem;
+      padding: 12px 22px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* SVG Interactive Affordances */
+    #svg-switch {
+      cursor: pointer;
+    }
+
+    #svg-switch:focus {
+      outline: none;
+    }
+
+    #svg-switch:focus-visible rect:first-child {
+      stroke: #2563eb;
+      stroke-width: 3.5;
+    }
+
+    #svg-switch:hover #switch-knob {
+      filter: brightness(1.1);
+    }
+
+    .pulse-ring {
+      animation: pulseRing 1.6s ease-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { opacity: 0.7; transform: scale(0.95); }
+      70% { opacity: 0; transform: scale(1.14); }
+      100% { opacity: 0; transform: scale(1.14); }
+    }
+
+    /* Footer */
+    .lab-footer {
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1060px) {
+      .controls-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app-container {
+        padding: 10px 10px 36px;
+        gap: 12px;
+      }
+      .lab-header {
+        padding: 12px 14px;
+      }
+      .readout-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 10px 12px 12px;
+      }
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+      .record-cta-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+      }
+      .btn-record {
+        width: 100%;
+      }
+      .stage-toolbar {
+        padding: 10px 12px;
+      }
+      .stage-legend {
+        gap: 10px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="lab-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="4" y="12" width="24" height="8" rx="3" fill="#cbd5e1"/>
+            <path d="M9 11L11 21M13 11L15 21M17 11L19 21M21 11L23 21" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="6" cy="16" r="2.2" fill="#3b82f6"/>
+            <circle cx="26" cy="16" r="2.2" fill="#ef4444"/>
+            <path d="M10 6C13.5 3.5 18.5 3.5 22 6" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M10 26C13.5 28.5 18.5 28.5 22 26" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>超級電磁鐵實驗室</h1>
+          <p>國小高年級自然科・通電生磁互動模擬</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-toggle-field" class="chip-btn active" type="button" aria-pressed="true">
+          <span aria-hidden="true">🧲</span> 磁力線
+        </button>
+        <button id="btn-toggle-hand" class="chip-btn" type="button" aria-pressed="false">
+          <span aria-hidden="true">✋</span> 右手定則
+        </button>
+        <button id="btn-toggle-sound" class="chip-btn active" type="button" aria-pressed="true">
+          <span aria-hidden="true">🔊</span> 音效
+        </button>
+        <button id="btn-reset" class="chip-btn" type="button">
+          <span aria-hidden="true">🔄</span> 重置
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <section class="stage-card" aria-label="電磁鐵實驗主舞台">
+      <div class="stage-toolbar">
+        <div class="status-banner">
+          <span id="status-light" class="status-light"></span>
+          <span id="status-text">目前狀態：斷電中（無磁力，指北針指向北）</span>
+        </div>
+        <div class="stage-legend">
+          <span class="legend-item"><span class="dot-swatch" style="background:#ef4444;"></span> 電流方向（正極 → 負極）</span>
+          <span class="legend-item"><span class="dot-swatch" style="background:#dc2626;"></span> N 極（紅針）</span>
+          <span class="legend-item"><span class="dot-swatch" style="background:#2563eb;"></span> S 極（藍針）</span>
+        </div>
+      </div>
+
+      <div class="stage-canvas-wrap">
+        <svg id="lab-stage" viewBox="0 0 920 508" role="img" aria-label="鐵棒纏繞漆包線電磁鐵、左右指北針、迴紋針、電池座與開關實驗裝置">
+          <defs>
+            <!-- Iron rod metallic gradient -->
+            <linearGradient id="ironGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="22%" stop-color="#cbd5e1"/>
+              <stop offset="55%" stop-color="#94a3b8"/>
+              <stop offset="88%" stop-color="#475569"/>
+              <stop offset="100%" stop-color="#334155"/>
+            </linearGradient>
+
+            <!-- Iron end cap gradient -->
+            <linearGradient id="ironCapGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0"/>
+              <stop offset="50%" stop-color="#64748b"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+
+            <!-- Front copper strand gradient -->
+            <linearGradient id="copperFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fcd39f"/>
+              <stop offset="20%" stop-color="#e28743"/>
+              <stop offset="55%" stop-color="#b85a1d"/>
+              <stop offset="88%" stop-color="#7c3109"/>
+              <stop offset="100%" stop-color="#4a1d06"/>
+            </linearGradient>
+
+            <!-- Back copper strand gradient -->
+            <linearGradient id="copperBack" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#9a4511"/>
+              <stop offset="100%" stop-color="#4d2007"/>
+            </linearGradient>
+
+            <!-- Battery body gradient -->
+            <linearGradient id="batteryBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fbbf24"/>
+              <stop offset="45%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+
+            <linearGradient id="batteryTopDark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#475569"/>
+              <stop offset="50%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+
+            <!-- Wood/holder base -->
+            <linearGradient id="holderBase" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f1ebe0"/>
+              <stop offset="100%" stop-color="#d6cbb8"/>
+            </linearGradient>
+
+            <!-- Tray gradient -->
+            <linearGradient id="trayGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.88"/>
+              <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0.95"/>
+            </linearGradient>
+
+            <!-- Compass dial gradient -->
+            <radialGradient id="compassGlass" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="78%" stop-color="#f1f5f9"/>
+              <stop offset="100%" stop-color="#dbe4ee"/>
+            </radialGradient>
+
+            <!-- Red current dot glow -->
+            <filter id="glowRed" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="2.6" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+
+            <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#1e293b" flood-opacity="0.14"/>
+            </filter>
+
+            <!-- Reusable metallic paperclip -->
+            <g id="clip-shape">
+              <path d="M-4,-11 L-4,7 A4,4 0 0 0 4,7 L4,-9 A5.5,5.5 0 0 0 -7,-9 L-7,8 A7,7 0 0 0 7,8 L7,-6"
+                    fill="none" stroke="#475569" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M-4,-11 L-4,7 A4,4 0 0 0 4,7 L4,-9 A5.5,5.5 0 0 0 -7,-9 L-7,8 A7,7 0 0 0 7,8 L7,-6"
+                    fill="none" stroke="#e2e8f0" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </defs>
+
+          <!-- Subtle lab tabletop horizon -->
+          <rect x="0" y="388" width="920" height="120" fill="#efe9dc" opacity="0.55"/>
+          <line x1="20" y1="388" x2="900" y2="388" stroke="#d8cfc0" stroke-width="2"/>
+
+          <!-- Wooden support stands holding the iron rod -->
+          <g opacity="0.88">
+            <rect x="242" y="206" width="16" height="182" rx="4" fill="#d8c3a5" stroke="#a68a64" stroke-width="1.5"/>
+            <rect x="228" y="378" width="44" height="12" rx="4" fill="#c4aa87" stroke="#967851" stroke-width="1.5"/>
+            <rect x="662" y="206" width="16" height="182" rx="4" fill="#d8c3a5" stroke="#a68a64" stroke-width="1.5"/>
+            <rect x="648" y="378" width="44" height="12" rx="4" fill="#c4aa87" stroke="#967851" stroke-width="1.5"/>
+          </g>
+
+          <!-- Magnetic Field Lines Layer (rendered behind rod & compasses) -->
+          <g id="layer-field-lines" opacity="0"></g>
+
+          <!-- Back wire entering coil (left top goes behind iron rod to bottom left) -->
+          <path id="wire-left-back" d="M312,152 Q306,142 306,158 L306,208" fill="none" stroke="#7c3109" stroke-width="6.5" stroke-linecap="round"/>
+
+          <!-- Back Coil Strands (behind iron rod) -->
+          <g id="layer-coil-back"></g>
+
+          <!-- Main Circuit Wires (Outer loop) -->
+          <g id="layer-wires">
+            <!-- Left vertical + bottom-left wire to battery left terminal -->
+            <path id="wire-path-left" d="M306,206 L306,416 Q306,426 316,426 L338,426"
+                  fill="none" stroke="#4a1d06" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M306,206 L306,416 Q306,426 316,426 L338,426"
+                  fill="none" stroke="#b85a1d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <!-- Wire between battery right terminal and switch left terminal -->
+            <path id="wire-path-mid" d="M458,426 L504,426"
+                  fill="none" stroke="#4a1d06" stroke-width="8" stroke-linecap="round"/>
+            <path d="M458,426 L504,426"
+                  fill="none" stroke="#b85a1d" stroke-width="4.5" stroke-linecap="round"/>
+
+            <!-- Switch right terminal to right vertical wire -->
+            <path id="wire-path-right" d="M576,426 L604,426 Q614,426 614,416 L614,206"
+                  fill="none" stroke="#4a1d06" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M576,426 L604,426 Q614,426 614,416 L614,206"
+                  fill="none" stroke="#b85a1d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Iron Rod (Electromagnet Core) -->
+          <g id="layer-iron-rod" filter="url(#softShadow)">
+            <!-- Main cylindrical body -->
+            <rect x="250" y="156" width="420" height="52" rx="10" fill="url(#ironGrad)" stroke="#334155" stroke-width="2.2"/>
+            <!-- End caps for 3D depth -->
+            <ellipse cx="254" cy="182" rx="7" ry="25" fill="url(#ironCapGrad)" stroke="#334155" stroke-width="1.6"/>
+            <ellipse cx="666" cy="182" rx="7" ry="25" fill="url(#ironCapGrad)" stroke="#334155" stroke-width="1.6"/>
+            <!-- Subtle brushed highlight -->
+            <line x1="262" y1="165" x2="658" y2="165" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
+          </g>
+
+          <!-- Coil collar insulation rings -->
+          <rect x="307" y="151" width="6" height="62" rx="2.5" fill="#78350f" opacity="0.88"/>
+          <rect x="607" y="151" width="6" height="62" rx="2.5" fill="#78350f" opacity="0.88"/>
+
+          <!-- Front Coil Strands (on top of iron rod) -->
+          <g id="layer-coil-front"></g>
+
+          <!-- Right front exit strand -->
+          <path d="M606,208 Q614,218 614,206" fill="none" stroke="#b85a1d" stroke-width="4.5" stroke-linecap="round"/>
+
+          <!-- Current Flow Animated Dots & Arrows Layer -->
+          <g id="layer-current-dots"></g>
+
+          <!-- Coil Current Direction Callout Badge (shows ↑ or ↓ above coil when ON) -->
+          <g id="coil-dir-badge" opacity="0" transform="translate(460, 128)">
+            <rect x="-86" y="-17" width="172" height="32" rx="16" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+            <text id="coil-dir-text" x="0" y="5" text-anchor="middle" font-size="14" font-weight="900" fill="#991b1b">前側線圈電流：↓ 向下</text>
+          </g>
+
+          <!-- Left & Right Pole Labels on Iron Rod Ends -->
+          <g id="pole-left" transform="translate(279, 182)">
+            <rect id="pole-left-bg" x="-22" y="-20" width="44" height="40" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2.2"/>
+            <text id="pole-left-text" x="0" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#475569">—</text>
+          </g>
+          <g id="pole-right" transform="translate(641, 182)">
+            <rect id="pole-right-bg" x="-22" y="-20" width="44" height="40" rx="10" fill="#e2e8f0" stroke="#64748b" stroke-width="2.2"/>
+            <text id="pole-right-text" x="0" y="8" text-anchor="middle" font-size="22" font-weight="900" fill="#475569">—</text>
+          </g>
+
+          <!-- Coil Turn Label under rod -->
+          <g transform="translate(460, 102)" id="rod-title-tag">
+            <rect x="-112" y="-16" width="224" height="28" rx="14" fill="#1e293b"/>
+            <text id="rod-title-text" x="0" y="3" text-anchor="middle" font-size="13.5" font-weight="900" fill="#f8fafc">鐵棒＋漆包線（目前 20 圈）</text>
+          </g>
+
+          <!-- Interaction Force Labels between Poles and Compasses -->
+          <g id="force-left" transform="translate(218, 146)" opacity="0">
+            <rect x="-32" y="-13" width="64" height="24" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+            <text id="force-left-text" x="0" y="4" text-anchor="middle" font-size="12" font-weight="900" fill="#2563eb">吸引</text>
+          </g>
+          <g id="force-right" transform="translate(702, 146)" opacity="0">
+            <rect x="-32" y="-13" width="64" height="24" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+            <text id="force-right-text" x="0" y="4" text-anchor="middle" font-size="12" font-weight="900" fill="#dc2626">排斥</text>
+          </g>
+
+          <!-- Left Compass -->
+          <g id="compass-left" transform="translate(130, 182)" filter="url(#softShadow)">
+            <circle cx="0" cy="0" r="61" fill="#334155"/>
+            <circle cx="0" cy="0" r="55" fill="url(#compassGlass)" stroke="#94a3b8" stroke-width="1.5"/>
+            <!-- Tick marks (outer rim) -->
+            <line x1="0" y1="-54" x2="0" y2="-49.5" stroke="#dc2626" stroke-width="2.5"/>
+            <line x1="0" y1="54" x2="0" y2="49.5" stroke="#64748b" stroke-width="2"/>
+            <line x1="54" y1="0" x2="49.5" y2="0" stroke="#64748b" stroke-width="2"/>
+            <line x1="-54" y1="0" x2="-49.5" y2="0" stroke="#64748b" stroke-width="2"/>
+            <text x="0" y="-36.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#dc2626">北</text>
+            <text x="0" y="45" text-anchor="middle" font-size="11.5" font-weight="900" fill="#475569">南</text>
+            <text x="41.5" y="4" text-anchor="middle" font-size="11.5" font-weight="900" fill="#475569">東</text>
+            <text x="-41.5" y="4" text-anchor="middle" font-size="11.5" font-weight="900" fill="#475569">西</text>
+            <!-- Animated Needle (0° = pointing UP/North, 90° = pointing RIGHT/East, -90° = pointing LEFT/West) -->
+            <g id="needle-left" transform="rotate(0)">
+              <polygon points="0,-29 8,0 -8,0" fill="#dc2626" stroke="#991b1b" stroke-width="1"/>
+              <polygon points="0,29 8,0 -8,0" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/>
+              <text x="0" y="-10" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">N</text>
+              <text x="0" y="16" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">S</text>
+              <circle cx="0" cy="0" r="5" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+            </g>
+            <text x="0" y="81" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">左端指北針</text>
+            <text id="compass-left-sub" x="0" y="99" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">紅針朝北</text>
+          </g>
+
+          <!-- Right Compass -->
+          <g id="compass-right" transform="translate(790, 182)" filter="url(#softShadow)">
+            <circle cx="0" cy="0" r="61" fill="#334155"/>
+            <circle cx="0" cy="0" r="55" fill="url(#compassGlass)" stroke="#94a3b8" stroke-width="1.5"/>
+            <line x1="0" y1="-54" x2="0" y2="-49.5" stroke="#dc2626" stroke-width="2.5"/>
+            <line x1="0" y1="54" x2="0" y2="49.5" stroke="#64748b" stroke-width="2"/>
+            <line x1="54" y1="0" x2="49.5" y2="0" stroke="#64748b" stroke-width="2"/>
+            <line x1="-54" y1="0" x2="-49.5" y2="0" stroke="#64748b" stroke-width="2"/>
+            <text x="0" y="-36.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#dc2626">北</text>
+            <text x="0" y="45" text-anchor="middle" font-size="11.5" font-weight="900" fill="#475569">南</text>
+            <text x="41.5" y="4" text-anchor="middle" font-size="11.5" font-weight="900" fill="#475569">東</text>
+            <text x="-41.5" y="4" text-anchor="middle" font-size="11.5" font-weight="900" fill="#475569">西</text>
+            <!-- Animated Needle -->
+            <g id="needle-right" transform="rotate(0)">
+              <polygon points="0,-29 8,0 -8,0" fill="#dc2626" stroke="#991b1b" stroke-width="1"/>
+              <polygon points="0,29 8,0 -8,0" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/>
+              <text x="0" y="-10" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">N</text>
+              <text x="0" y="16" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff">S</text>
+              <circle cx="0" cy="0" r="5" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/>
+            </g>
+            <text x="0" y="81" text-anchor="middle" font-size="14" font-weight="900" fill="#1e293b">右端指北針</text>
+            <text id="compass-right-sub" x="0" y="99" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">紅針朝北</text>
+          </g>
+
+          <!-- Paperclip Tray (bottom center beneath coil) -->
+          <g id="paperclip-tray">
+            <!-- Tray back wall -->
+            <path d="M332,340 L588,340 L598,370 L322,370 Z" fill="url(#trayGrad)" stroke="#94a3b8" stroke-width="2"/>
+            <!-- Subtle label under tray -->
+            <text x="460" y="384" text-anchor="middle" font-size="12" font-weight="900" fill="#64748b">迴紋針盤（共 24 支）</text>
+          </g>
+
+          <!-- Animated Paperclips Layer -->
+          <g id="layer-paperclips"></g>
+
+          <!-- Paperclip Tray front rim (subtle translucency so resting clips feel inside) -->
+          <path d="M322,370 L598,370 L594,358 L326,358 Z" fill="#cbd5e1" fill-opacity="0.32" stroke="#94a3b8" stroke-width="1.6" pointer-events="none"/>
+
+          <!-- Battery Holder + Batteries -->
+          <g id="layer-battery" transform="translate(398, 426)" filter="url(#softShadow)">
+            <!-- Plastic holder base -->
+            <rect x="-66" y="-22" width="132" height="44" rx="8" fill="url(#holderBase)" stroke="#78716c" stroke-width="2"/>
+            <!-- Spring/metal side clips -->
+            <rect x="-62" y="-14" width="6" height="28" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+            <rect x="56" y="-14" width="6" height="28" rx="2" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+            <!-- Dynamic batteries rendered inside -->
+            <g id="battery-cells"></g>
+            <!-- Holder two-line label (prevents overlap with switch label on any screen) -->
+            <text id="battery-label" x="0" y="42" text-anchor="middle" font-size="13.5" font-weight="900" fill="#1e293b">電池座：1 顆</text>
+            <text id="battery-label-sub" x="0" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">（左 ＋ 右 −）</text>
+          </g>
+
+          <!-- Interactive Knife Switch -->
+          <g id="svg-switch" transform="translate(540, 426)" filter="url(#softShadow)" role="button" tabindex="0" aria-label="點擊切換電源開關">
+            <!-- Base block -->
+            <rect x="-42" y="-14" width="84" height="34" rx="8" fill="url(#holderBase)" stroke="#78716c" stroke-width="2"/>
+            <!-- Left & Right brass contacts -->
+            <circle cx="-30" cy="0" r="6.5" fill="#d97706" stroke="#78350f" stroke-width="1.8"/>
+            <circle cx="30" cy="0" r="6.5" fill="#d97706" stroke="#78350f" stroke-width="1.8"/>
+            <!-- Pivot arm -->
+            <g id="switch-arm" transform="rotate(-38, -30, 0)">
+              <rect x="-30" y="-4" width="62" height="8" rx="3.5" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+              <g id="switch-knob">
+                <rect x="26" y="-10" width="18" height="20" rx="6" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.6"/>
+              </g>
+            </g>
+            <text id="switch-label" x="0" y="42" text-anchor="middle" font-size="13.5" font-weight="900" fill="#dc2626">開關：斷開</text>
+            <text id="switch-label-sub" x="0" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">（點我通電）</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Right-Hand Rule Helper Drawer -->
+      <div id="rhr-drawer" class="rhr-drawer" aria-live="polite">
+        <div class="rhr-icon" aria-hidden="true">✋</div>
+        <div class="rhr-text">
+          <strong>安培右手定則小秘訣：</strong>
+          伸出右手，讓四根手指順著「<strong>鐵棒前側線圈的電流方向</strong>」握住鐵棒，伸直的<strong>大拇指</strong>指向的那一端，就是電磁鐵的 <strong>N 極</strong>！<br/>
+          <span id="rhr-dynamic-text" class="rhr-dynamic">目前尚未通電，請先按下「通電」觀察喔！</span>
+        </div>
+      </div>
+
+      <!-- Live Telemetry Readouts -->
+      <div class="readout-strip">
+        <div class="readout-box">
+          <span class="readout-label">電池方向</span>
+          <span id="stat-polarity" class="readout-value">左 ＋ / 右 −</span>
+        </div>
+        <div class="readout-box">
+          <span class="readout-label">鐵棒兩端磁極</span>
+          <span id="stat-poles" class="readout-value">無磁力</span>
+        </div>
+        <div class="readout-box">
+          <span class="readout-label">指北針紅針指向</span>
+          <span id="stat-compass" class="readout-value">北 ↑（未偏轉）</span>
+        </div>
+        <div class="readout-box">
+          <span class="readout-label">吸起迴紋針</span>
+          <span id="stat-clips" class="readout-value clips-big">0 支</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Elementary-Friendly Control Panel -->
+    <section class="controls-grid" aria-label="實驗控制面板">
+      <!-- 1. Power Switch -->
+      <div class="ctrl-card">
+        <div class="ctrl-title">
+          <span>① 電源開關</span>
+          <span id="badge-power" class="ctrl-sub">斷電</span>
+        </div>
+        <button id="btn-power" class="big-btn btn-power-off" type="button" aria-pressed="false">
+          <span id="btn-power-icon" aria-hidden="true">⏻</span>
+          <span id="btn-power-label">按下通電</span>
+        </button>
+        <div class="ctrl-hint">也可直接點畫面上的「開關」</div>
+      </div>
+
+      <!-- 2. Battery Polarity Swap -->
+      <div class="ctrl-card">
+        <div class="ctrl-title">
+          <span>② 電池正負極</span>
+          <span id="badge-polarity" class="ctrl-sub">左正右負</span>
+        </div>
+        <button id="btn-polarity" class="big-btn btn-polarity" type="button">
+          <span aria-hidden="true">⇄</span>
+          <span>正負極交換</span>
+        </button>
+        <div class="ctrl-hint">觀察電流、N/S 極與指北針反轉</div>
+      </div>
+
+      <!-- 3. Coil Turns -->
+      <div class="ctrl-card">
+        <div class="ctrl-title">
+          <span>③ 線圈圈數</span>
+          <span id="badge-turns" class="ctrl-sub">20 圈</span>
+        </div>
+        <div class="seg-group cols-3" role="group" aria-label="選擇線圈圈數">
+          <button id="btn-turns-20" class="seg-btn selected-copper" type="button" data-turns="20" aria-pressed="true">
+            20 圈
+            <small>較疏</small>
+          </button>
+          <button id="btn-turns-40" class="seg-btn" type="button" data-turns="40" aria-pressed="false">
+            40 圈
+            <small>適中</small>
+          </button>
+          <button id="btn-turns-60" class="seg-btn" type="button" data-turns="60" aria-pressed="false">
+            60 圈
+            <small>超密</small>
+          </button>
+        </div>
+        <div class="ctrl-hint">圈數越多，磁力越強</div>
+      </div>
+
+      <!-- 4. Battery Count (Series) -->
+      <div class="ctrl-card">
+        <div class="ctrl-title">
+          <span>④ 電池數量（串聯）</span>
+          <span id="badge-bats" class="ctrl-sub">1 顆</span>
+        </div>
+        <div class="seg-group cols-2" role="group" aria-label="選擇串聯電池數量">
+          <button id="btn-bat-1" class="seg-btn selected-blue" type="button" data-bats="1" aria-pressed="true">
+            1 顆
+            <small>一般電流</small>
+          </button>
+          <button id="btn-bat-2" class="seg-btn" type="button" data-bats="2" aria-pressed="false">
+            2 顆
+            <small>電流加倍</small>
+          </button>
+        </div>
+        <div class="ctrl-hint">串聯越多顆，電流與磁力越強</div>
+      </div>
+    </section>
+
+    <!-- Record Button CTA -->
+    <section class="record-cta-bar">
+      <div class="record-cta-info">
+        <strong>準備好了嗎？把現在的觀察結果記下來吧！</strong>
+        <span id="record-preview">目前組合：斷電・左正右負・20 圈・1 顆電池 → 0 支迴紋針</span>
+      </div>
+      <button id="btn-record" class="big-btn btn-record" type="button">
+        <span aria-hidden="true">📝</span>
+        <span>記錄這次實驗結果</span>
+      </button>
+    </section>
+
+    <!-- Experiment Log Table & Missions/Quiz -->
+    <div class="lower-grid">
+      <!-- Experiment Table -->
+      <section class="panel-card" aria-label="實驗紀錄對照表">
+        <div class="panel-header">
+          <h2><span>📊</span> 實驗紀錄表</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <span id="log-count" class="ctrl-sub">已記 0 筆</span>
+            <button id="btn-clear-log" class="btn-small" type="button">清空紀錄</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>次數</th>
+                <th>狀態</th>
+                <th>電池方向</th>
+                <th>線圈圈數</th>
+                <th>電池顆數</th>
+                <th>兩端磁極</th>
+                <th>指北針偏轉</th>
+                <th>吸起迴紋針</th>
+                <th>刪除</th>
+              </tr>
+            </thead>
+            <tbody id="log-table-body">
+              <tr class="empty-row">
+                <td colspan="9">還沒有紀錄喔！調整好開關、電池與線圈後，按下「記錄這次實驗結果」。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="summary-bar">
+          <span id="conclusion-hint">💡 小提示：試著固定「1 顆電池」，分別記錄 20、40、60 圈的結果來比較！</span>
+        </div>
+      </section>
+
+      <!-- Missions & Quick Quiz -->
+      <section class="panel-card" aria-label="探索任務與隨堂挑戰">
+        <div class="panel-header">
+          <h2><span>🎯</span> 隨堂挑戰</h2>
+          <span id="mission-progress" class="ctrl-sub">任務 0 / 4</span>
+        </div>
+        <div class="panel-body">
+          <ul class="mission-list" id="mission-list">
+            <li class="mission-item" data-mission="power">
+              <span class="mission-check"></span>
+              <span>任務 1：按下通電，觀察指北針偏轉與吸起迴紋針</span>
+            </li>
+            <li class="mission-item" data-mission="reverse">
+              <span class="mission-check"></span>
+              <span>任務 2：交換正負極，讓指北針反轉 180°</span>
+            </li>
+            <li class="mission-item" data-mission="strong">
+              <span class="mission-check"></span>
+              <span>任務 3：調整線圈與電池，一次吸起 16 支以上</span>
+            </li>
+            <li class="mission-item" data-mission="record">
+              <span class="mission-check"></span>
+              <span>任務 4：記錄至少 2 筆不同圈數的實驗結果</span>
+            </li>
+          </ul>
+
+          <div class="quiz-box">
+            <div class="quiz-head">
+              <span>🧠 觀念快問快答</span>
+              <span id="quiz-index" class="ctrl-sub">第 1 / 3 題</span>
+            </div>
+            <p id="quiz-question" class="quiz-question"></p>
+            <div id="quiz-options" class="quiz-options"></div>
+            <div id="quiz-feedback" class="quiz-feedback"></div>
+            <div class="quiz-nav">
+              <button id="btn-quiz-next" class="chip-btn" type="button" style="display:none;">下一題 →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="lab-footer">
+      超級電磁鐵實驗室 ・ 國小高年級自然科互動教具（單一 HTML 檔，可離線與平板使用）
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      // -----------------------------
+      // 1. State & Physics Model
+      // -----------------------------
+      const state = {
+        powerOn: false,
+        // polarity: 1 => left (+), right (-)  [Front coil current flows DOWN ↓ => Right = N, Left = S]
+        //          -1 => left (-), right (+)  [Front coil current flows UP ↑   => Left = N, Right = S]
+        polarity: 1,
+        turns: 20,       // 20 | 40 | 60
+        batteries: 1,    // 1 | 2
+        showField: true,
+        showRHR: false,
+        soundOn: true,
+        logs: [],
+        missions: {
+          power: false,
+          reverse: false,
+          strong: false,
+          record: false
+        },
+        // Track whether user saw polarity both ways while powered on
+        seenPosOn: false,
+        seenNegOn: false
+      };
+
+      const TOTAL_CLIPS = 24;
+      const BASE_CLIPS_PER_20_TURNS_1_BAT = 4;
+
+      function getTargetClipCount() {
+        if (!state.powerOn) return 0;
+        const turnFactor = state.turns / 20; // 1, 2, 3
+        return BASE_CLIPS_PER_20_TURNS_1_BAT * turnFactor * state.batteries; // 4, 8, 12, 16, 24
+      }
+
+      function getStrengthRatio() {
+        if (!state.powerOn) return 0;
+        return getTargetClipCount() / TOTAL_CLIPS; // 0.167 to 1.0
+      }
+
+      function getLeftPole() {
+        if (!state.powerOn) return null;
+        return state.polarity === 1 ? "S" : "N";
+      }
+
+      function getRightPole() {
+        if (!state.powerOn) return null;
+        return state.polarity === 1 ? "N" : "S";
+      }
+
+      function getCompassAngleDeg() {
+        // 0° = pointing UP (North / 北)
+        // +90° = pointing RIGHT (East / 東)
+        // -90° = pointing LEFT (West / 西)
+        if (!state.powerOn) return 0;
+        return state.polarity === 1 ? 90 : -90;
+      }
+
+      // -----------------------------
+      // 2. DOM References
+      // -----------------------------
+      const el = {
+        statusLight: document.getElementById("status-light"),
+        statusText: document.getElementById("status-text"),
+        statPolarity: document.getElementById("stat-polarity"),
+        statPoles: document.getElementById("stat-poles"),
+        statCompass: document.getElementById("stat-compass"),
+        statClips: document.getElementById("stat-clips"),
+        badgePower: document.getElementById("badge-power"),
+        badgePolarity: document.getElementById("badge-polarity"),
+        badgeTurns: document.getElementById("badge-turns"),
+        badgeBats: document.getElementById("badge-bats"),
+        btnPower: document.getElementById("btn-power"),
+        btnPowerIcon: document.getElementById("btn-power-icon"),
+        btnPowerLabel: document.getElementById("btn-power-label"),
+        btnPolarity: document.getElementById("btn-polarity"),
+        btnTurns20: document.getElementById("btn-turns-20"),
+        btnTurns40: document.getElementById("btn-turns-40"),
+        btnTurns60: document.getElementById("btn-turns-60"),
+        btnBat1: document.getElementById("btn-bat-1"),
+        btnBat2: document.getElementById("btn-bat-2"),
+        btnRecord: document.getElementById("btn-record"),
+        btnClearLog: document.getElementById("btn-clear-log"),
+        btnToggleField: document.getElementById("btn-toggle-field"),
+        btnToggleHand: document.getElementById("btn-toggle-hand"),
+        btnToggleSound: document.getElementById("btn-toggle-sound"),
+        btnReset: document.getElementById("btn-reset"),
+        recordPreview: document.getElementById("record-preview"),
+        logCount: document.getElementById("log-count"),
+        logBody: document.getElementById("log-table-body"),
+        conclusionHint: document.getElementById("conclusion-hint"),
+        rhrDrawer: document.getElementById("rhr-drawer"),
+        rhrDynamic: document.getElementById("rhr-dynamic-text"),
+        toast: document.getElementById("toast"),
+
+        // SVG
+        svgSwitch: document.getElementById("svg-switch"),
+        switchArm: document.getElementById("switch-arm"),
+        switchKnob: document.querySelector("#switch-knob rect"),
+        switchLabel: document.getElementById("switch-label"),
+        switchLabelSub: document.getElementById("switch-label-sub"),
+        layerCoilBack: document.getElementById("layer-coil-back"),
+        layerCoilFront: document.getElementById("layer-coil-front"),
+        layerFieldLines: document.getElementById("layer-field-lines"),
+        layerCurrentDots: document.getElementById("layer-current-dots"),
+        layerPaperclips: document.getElementById("layer-paperclips"),
+        batteryCells: document.getElementById("battery-cells"),
+        batteryLabel: document.getElementById("battery-label"),
+        batteryLabelSub: document.getElementById("battery-label-sub"),
+        rodTitleText: document.getElementById("rod-title-text"),
+        coilDirBadge: document.getElementById("coil-dir-badge"),
+        coilDirText: document.getElementById("coil-dir-text"),
+        poleLeftBg: document.getElementById("pole-left-bg"),
+        poleLeftText: document.getElementById("pole-left-text"),
+        poleRightBg: document.getElementById("pole-right-bg"),
+        poleRightText: document.getElementById("pole-right-text"),
+        forceLeft: document.getElementById("force-left"),
+        forceLeftText: document.getElementById("force-left-text"),
+        forceRight: document.getElementById("force-right"),
+        forceRightText: document.getElementById("force-right-text"),
+        needleLeft: document.getElementById("needle-left"),
+        needleRight: document.getElementById("needle-right"),
+        compassLeftSub: document.getElementById("compass-left-sub"),
+        compassRightSub: document.getElementById("compass-right-sub"),
+        wireLeft: document.getElementById("wire-path-left"),
+        wireMid: document.getElementById("wire-path-mid"),
+        wireRight: document.getElementById("wire-path-right"),
+
+        missionProgress: document.getElementById("mission-progress"),
+        quizIndex: document.getElementById("quiz-index"),
+        quizQuestion: document.getElementById("quiz-question"),
+        quizOptions: document.getElementById("quiz-options"),
+        quizFeedback: document.getElementById("quiz-feedback"),
+        btnQuizNext: document.getElementById("btn-quiz-next")
+      };
+
+      function createSvg(tag, attrs) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, v);
+          }
+        }
+        return node;
+      }
+
+      // -----------------------------
+      // 3. Gentle Synthesized Sound FX
+      // -----------------------------
+      let audioCtx = null;
+      function playSound(type) {
+        if (!state.soundOn) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === "on") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(340, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === "off") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === "flip") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(560, now + 0.06);
+            osc.frequency.exponentialRampToValueAtTime(420, now + 0.12);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.15);
+          } else if (type === "click") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(520, now);
+            gain.gain.setValueAtTime(0.055, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.start(now);
+            osc.stop(now + 0.07);
+          } else if (type === "record") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.07);
+            osc.frequency.setValueAtTime(783.99, now + 0.14);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.29);
+          } else if (type === "win") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(587.33, now);
+            osc.frequency.setValueAtTime(880, now + 0.1);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.29);
+          }
+        } catch (err) {
+          // Audio blocked or unsupported; silently ignore
+        }
+      }
+
+      // -----------------------------
+      // 4. Toast Notification
+      // -----------------------------
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.remove("show");
+        }, 2100);
+      }
+
+      // -----------------------------
+      // 5. Render Coil (20 / 40 / 60 Turns)
+      // -----------------------------
+      const COIL_X_START = 315;
+      const COIL_X_END = 605;
+      const COIL_Y_TOP = 152;
+      const COIL_Y_BOTTOM = 212;
+
+      function renderCoil() {
+        el.layerCoilBack.innerHTML = "";
+        el.layerCoilFront.innerHTML = "";
+
+        const n = state.turns;
+        const span = COIL_X_END - COIL_X_START;
+        const step = span / n;
+        const strokeW = n === 60 ? 3.2 : (n === 40 ? 4.3 : 5.6);
+        const slant = Math.min(step * 0.55, 6);
+
+        for (let i = 0; i < n; i++) {
+          const xTop = COIL_X_START + i * step;
+          const xBot = xTop + slant;
+          const nextTop = xTop + step;
+
+          // Back segment (goes bottom -> top of next turn behind the iron rod)
+          const backPath = createSvg("path", {
+            d: `M${xBot.toFixed(1)},${COIL_Y_BOTTOM - 2} C${(xBot + 2).toFixed(1)},${COIL_Y_BOTTOM - 22} ${(nextTop - 2).toFixed(1)},${COIL_Y_TOP + 22} ${nextTop.toFixed(1)},${COIL_Y_TOP + 2}`,
+            fill: "none",
+            stroke: "url(#copperBack)",
+            "stroke-width": Math.max(2.2, strokeW - 0.8),
+            "stroke-linecap": "round"
+          });
+          el.layerCoilBack.appendChild(backPath);
+
+          // Front segment (visible across face of iron rod: top -> bottom)
+          const frontShadow = createSvg("path", {
+            d: `M${xTop.toFixed(1)},${COIL_Y_TOP} L${xBot.toFixed(1)},${COIL_Y_BOTTOM}`,
+            fill: "none",
+            stroke: "#431b06",
+            "stroke-width": strokeW + 1.2,
+            "stroke-linecap": "round"
+          });
+          el.layerCoilFront.appendChild(frontShadow);
+
+          const frontStrand = createSvg("path", {
+            d: `M${xTop.toFixed(1)},${COIL_Y_TOP} L${xBot.toFixed(1)},${COIL_Y_BOTTOM}`,
+            fill: "none",
+            stroke: "url(#copperFront)",
+            "stroke-width": strokeW,
+            "stroke-linecap": "round"
+          });
+          el.layerCoilFront.appendChild(frontStrand);
+        }
+
+        el.rodTitleText.textContent = `鐵棒＋漆包線（目前 ${n} 圈）`;
+      }
+
+      // -----------------------------
+      // 6. Render Batteries (1 or 2, Left+/Right- or Left-/Right+)
+      // -----------------------------
+      function drawBatteryCell(parent, x, y, w, h, plusOnLeft) {
+        const g = createSvg("g", { transform: `translate(${x}, ${y})` });
+        const nubW = 7;
+        const nubH = 14;
+        const bodyW = w - nubW;
+        const bodyX = plusOnLeft ? nubW : 0;
+
+        // Metal positive nub
+        const nubX = plusOnLeft ? 0 : bodyW;
+        g.appendChild(createSvg("rect", {
+          x: nubX,
+          y: (h - nubH) / 2,
+          width: nubW + 1,
+          height: nubH,
+          rx: 2,
+          fill: "#e2e8f0",
+          stroke: "#475569",
+          "stroke-width": 1.4
+        }));
+
+        // Main battery body (dark cap on positive side, amber body on negative side)
+        const capW = bodyW * 0.34;
+        g.appendChild(createSvg("rect", {
+          x: bodyX,
+          y: 0,
+          width: bodyW,
+          height: h,
+          rx: 4,
+          fill: "url(#batteryBody)",
+          stroke: "#78350f",
+          "stroke-width": 1.5
+        }));
+
+        // Positive dark stripe band
+        const capX = plusOnLeft ? bodyX : bodyX + bodyW - capW;
+        g.appendChild(createSvg("rect", {
+          x: capX,
+          y: 0.7,
+          width: capW,
+          height: h - 1.4,
+          rx: 3,
+          fill: "url(#batteryTopDark)"
+        }));
+
+        // Polarity symbols
+        const plusX = plusOnLeft ? bodyX + capW * 0.5 : bodyX + bodyW - capW * 0.5;
+        const minusX = plusOnLeft ? bodyX + bodyW - (bodyW - capW) * 0.45 : bodyX + (bodyW - capW) * 0.45;
+
+        const plusTxt = createSvg("text", {
+          x: plusX,
+          y: h / 2 + 5,
+          "text-anchor": "middle",
+          "font-size": 15,
+          "font-weight": 900,
+          fill: "#fca5a5"
+        });
+        plusTxt.textContent = "+";
+        g.appendChild(plusTxt);
+
+        const minusTxt = createSvg("text", {
+          x: minusX,
+          y: h / 2 + 4.5,
+          "text-anchor": "middle",
+          "font-size": 16,
+          "font-weight": 900,
+          fill: "#1e293b"
+        });
+        minusTxt.textContent = "−";
+        g.appendChild(minusTxt);
+
+        // Specular highlight
+        g.appendChild(createSvg("line", {
+          x1: bodyX + 4,
+          y1: 4.5,
+          x2: bodyX + bodyW - 4,
+          y2: 4.5,
+          stroke: "#ffffff",
+          "stroke-width": 1.5,
+          opacity: 0.35
+        }));
+
+        parent.appendChild(g);
+      }
+
+      function renderBatteries() {
+        el.batteryCells.innerHTML = "";
+        const plusOnLeft = state.polarity === 1;
+        const h = 32;
+        const y = -h / 2;
+
+        if (state.batteries === 1) {
+          // Single larger battery centered, with metallic bridge bars to holder contacts
+          const bridgeLeft = createSvg("line", { x1: -56, y1: 0, x2: -34, y2: 0, stroke: "#64748b", "stroke-width": 4.5 });
+          const bridgeRight = createSvg("line", { x1: 34, y1: 0, x2: 56, y2: 0, stroke: "#64748b", "stroke-width": 4.5 });
+          el.batteryCells.appendChild(bridgeLeft);
+          el.batteryCells.appendChild(bridgeRight);
+          drawBatteryCell(el.batteryCells, -36, y, 72, h, plusOnLeft);
+        } else {
+          // Two batteries in series end-to-end
+          drawBatteryCell(el.batteryCells, -55, y, 54, h, plusOnLeft);
+          drawBatteryCell(el.batteryCells, 1, y, 54, h, plusOnLeft);
+        }
+
+        const dirText = plusOnLeft ? "左 ＋ 右 −" : "左 − 右 ＋";
+        el.batteryLabel.textContent = `電池座：${state.batteries} 顆`;
+        el.batteryLabelSub.textContent = `（${dirText}）`;
+      }
+
+      // -----------------------------
+      // 7. Render Magnetic Field Lines
+      // -----------------------------
+      function renderFieldLines() {
+        el.layerFieldLines.innerHTML = "";
+        if (!state.powerOn || !state.showField) {
+          el.layerFieldLines.setAttribute("opacity", "0");
+          return;
+        }
+
+        const strength = getStrengthRatio(); // 0.167..1
+        const layers = strength >= 0.65 ? 3 : (strength >= 0.33 ? 2 : 1);
+        const opacity = 0.25 + strength * 0.45;
+        const leftIsN = state.polarity === -1;
+
+        for (let i = 0; i < layers; i++) {
+          const arcH = 85 + i * 32;
+          const xPad = 14 + i * 24;
+          const dTop = `M250,174 C${250 - xPad * 1.4},${174 - arcH} ${670 + xPad * 1.4},${174 - arcH} 670,174`;
+          const dBot = `M250,192 C${250 - xPad * 1.2},${192 + arcH * 0.92} ${670 + xPad * 1.2},${192 + arcH * 0.92} 670,192`;
+
+          [dTop, dBot].forEach((d) => {
+            el.layerFieldLines.appendChild(createSvg("path", {
+              d,
+              fill: "none",
+              stroke: "#0284c7",
+              "stroke-width": 1.8 + i * 0.15,
+              "stroke-dasharray": "7 6",
+              opacity: Math.max(0.18, opacity - i * 0.1)
+            }));
+          });
+
+          // Tiny arrow at midpoint of top arc showing N -> S outside the magnet
+          const topMidY = 174 - arcH * 0.75;
+          const dir = leftIsN ? 1 : -1;
+          const arrowPts = dir === 1
+            ? `454,${topMidY - 5} 466,${topMidY} 454,${topMidY + 5}`
+            : `466,${topMidY - 5} 454,${topMidY} 466,${topMidY + 5}`;
+          el.layerFieldLines.appendChild(createSvg("polygon", {
+            points: arrowPts,
+            fill: "#0284c7",
+            opacity: Math.min(0.85, opacity + 0.15)
+          }));
+        }
+
+        // Subtle horizontal field arrows pointing toward/from compasses
+        const midY = 182;
+        const leftArrowDir = leftIsN ? -1 : 1; // N pushes left, S pulls right
+        const rightArrowDir = leftIsN ? -1 : 1;
+        const makeMiniArrow = (cx, d) => createSvg("polygon", {
+          points: d === 1
+            ? `${cx - 6},${midY - 5} ${cx + 6},${midY} ${cx - 6},${midY + 5}`
+            : `${cx + 6},${midY - 5} ${cx - 6},${midY} ${cx + 6},${midY + 5}`,
+          fill: "#0ea5e9",
+          opacity: 0.78
+        });
+        el.layerFieldLines.appendChild(makeMiniArrow(219, leftArrowDir));
+        el.layerFieldLines.appendChild(makeMiniArrow(701, rightArrowDir));
+
+        el.layerFieldLines.setAttribute("opacity", "1");
+      }
+
+      // -----------------------------
+      // 8. Paperclips Physics Engine (24 clips)
+      // -----------------------------
+      const clips = [];
+      const REST_Y_MIN = 345;
+      const REST_Y_MAX = 362;
+
+      // Deterministic pseudo-random helper so initial pile looks natural & consistent
+      function seededRand(seed) {
+        const x = Math.sin(seed * 9301 + 49297) * 233280;
+        return x - Math.floor(x);
+      }
+
+      // Build ordered hanging slots under the iron rod (3 neat cluster columns, 8 clips each = 24 total!)
+      // Each slot index order ensures:
+      // 4 clips => 2 left + 2 right
+      // 8 clips => 3 left + 2 center + 3 right
+      // 12 clips => 4 left + 4 center + 4 right
+      // 16 clips => 6 left + 4 center + 6 right
+      // 24 clips => 8 left + 8 center + 8 right
+      function buildHangingSlots() {
+        // 3 cluster base anchors cleanly inside vertical wires (306..614)
+        const leftX = [355, 381, 368, 344, 394, 362, 378, 352];
+        const centerX = [445, 473, 459, 434, 486, 452, 468, 440];
+        const rightX = [565, 539, 552, 576, 526, 558, 542, 568];
+
+        // Hanging heights (y = center of clip; iron rod bottom = 208)
+        const makeCol = (xs) => [
+          { x: xs[0], y: 223, rot: -6 },
+          { x: xs[1], y: 224, rot: 7 },
+          { x: xs[2], y: 242, rot: -4 },
+          { x: xs[3], y: 243, rot: 11 },
+          { x: xs[4], y: 245, rot: -12 },
+          { x: xs[5], y: 263, rot: 6 },
+          { x: xs[6], y: 264, rot: -7 },
+          { x: xs[7], y: 282, rot: 4 }
+        ];
+
+        const L = makeCol(leftX);
+        const C = makeCol(centerX);
+        const R = makeCol(rightX);
+
+        return [
+          // 1..4 (20 turns, 1 bat = 4)
+          L[0], R[0], L[1], R[1],
+          // 5..8 (40 turns, 1 bat OR 20 turns, 2 bat = 8)
+          L[2], R[2], C[0], C[1],
+          // 9..12 (60 turns, 1 bat = 12)
+          C[2], C[3], L[3], R[3],
+          // 13..16 (40 turns, 2 bat = 16)
+          L[4], R[4], L[5], R[5],
+          // 17..24 (60 turns, 2 bat = 24)
+          C[4], C[5], L[6], R[6], C[6], L[7], R[7], C[7]
+        ];
+      }
+
+      const HANG_SLOTS = buildHangingSlots();
+
+      function initPaperclips() {
+        el.layerPaperclips.innerHTML = "";
+        clips.length = 0;
+
+        for (let i = 0; i < TOTAL_CLIPS; i++) {
+          const restX = 342 + (i / (TOTAL_CLIPS - 1)) * 236 + (seededRand(i + 1) - 0.5) * 14;
+          const restY = REST_Y_MIN + seededRand(i + 37) * (REST_Y_MAX - REST_Y_MIN);
+          const restRot = (seededRand(i + 83) - 0.5) * 145;
+
+          const node = createSvg("use", {
+            href: "#clip-shape",
+            transform: `translate(${restX.toFixed(1)}, ${restY.toFixed(1)}) rotate(${restRot.toFixed(1)})`
+          });
+          el.layerPaperclips.appendChild(node);
+
+          clips.push({
+            id: i,
+            node,
+            x: restX,
+            y: restY,
+            rot: restRot,
+            vx: 0,
+            vy: 0,
+            vrot: 0,
+            restX,
+            restY,
+            restRot,
+            lifted: false
+          });
+        }
+      }
+
+      let lastClipCount = 0;
+      function updateClipTargets() {
+        const count = getTargetClipCount();
+        for (let i = 0; i < TOTAL_CLIPS; i++) {
+          const c = clips[i];
+          const shouldLift = i < count;
+          if (c.lifted && !shouldLift) {
+            // Release clip with tiny outward kick for juicy drop
+            c.vx = (seededRand(i + Math.random() * 100) - 0.5) * 70;
+            c.vy = -15 - Math.random() * 25;
+            c.vrot = (Math.random() - 0.5) * 260;
+          }
+          c.lifted = shouldLift;
+        }
+        lastClipCount = count;
+      }
+
+      function stepPaperclips(dt, timeSec) {
+        const gravity = 820;
+        for (let i = 0; i < clips.length; i++) {
+          const c = clips[i];
+          if (c.lifted) {
+            const slot = HANG_SLOTS[i];
+            // Very slight natural magnetic sway
+            const sway = Math.sin(timeSec * 3.1 + i * 0.9) * 1.4;
+            const tx = slot.x + sway;
+            const ty = slot.y;
+            const trot = slot.rot + Math.sin(timeSec * 2.4 + i) * 2;
+            const ease = Math.min(1, dt * 11.5);
+            c.x += (tx - c.x) * ease;
+            c.y += (ty - c.y) * ease;
+            c.rot += (trot - c.rot) * ease;
+            c.vx = 0;
+            c.vy = 0;
+            c.vrot = 0;
+          } else {
+            // Free fall to tray with gentle bounce
+            if (c.y < c.restY - 0.5 || Math.abs(c.vy) > 4 || Math.abs(c.vx) > 2) {
+              c.vy += gravity * dt;
+              c.x += c.vx * dt;
+              c.y += c.vy * dt;
+              c.rot += c.vrot * dt;
+
+              // Gently pull x inside tray bounds
+              if (c.x < 336) { c.x = 336; c.vx = Math.abs(c.vx) * 0.4; }
+              if (c.x > 584) { c.x = 584; c.vx = -Math.abs(c.vx) * 0.4; }
+
+              if (c.y >= c.restY) {
+                c.y = c.restY;
+                if (Math.abs(c.vy) > 65) {
+                  c.vy = -c.vy * 0.3;
+                  c.vx *= 0.55;
+                  c.vrot *= 0.45;
+                } else {
+                  c.vy = 0;
+                  c.vx *= 0.65;
+                  c.vrot *= 0.5;
+                }
+              }
+            } else {
+              // Settle smoothly onto rest spot
+              const settle = Math.min(1, dt * 6);
+              c.x += (c.restX - c.x) * settle;
+              c.y += (c.restY - c.y) * settle;
+              c.rot += (c.restRot - c.rot) * settle;
+            }
+          }
+
+          c.node.setAttribute(
+            "transform",
+            `translate(${c.x.toFixed(1)}, ${c.y.toFixed(1)}) rotate(${c.rot.toFixed(1)})`
+          );
+        }
+      }
+
+      // -----------------------------
+      // 9. Animated Current Flow Dots & Arrows
+      // -----------------------------
+      const currentMarkers = [];
+      const WIRE_SAMPLE_PATHS = [
+        { el: el.wireLeft, count: 6, phaseBase: 0 },
+        { el: el.wireMid, count: 2, phaseBase: 0.25 },
+        { el: el.wireRight, count: 6, phaseBase: 0.5 }
+      ];
+      const coilCurrentMarkers = [];
+
+      function createArrowDot() {
+        const g = createSvg("g", { opacity: "0" });
+        g.appendChild(createSvg("circle", {
+          cx: 0, cy: 0, r: 5.8,
+          fill: "#ef4444",
+          filter: "url(#glowRed)",
+          opacity: "0.92"
+        }));
+        g.appendChild(createSvg("polygon", {
+          points: "-2.6,-3.4 4.2,0 -2.6,3.4",
+          fill: "#fff5f5"
+        }));
+        return g;
+      }
+
+      function initCurrentMarkers() {
+        el.layerCurrentDots.innerHTML = "";
+        currentMarkers.length = 0;
+        coilCurrentMarkers.length = 0;
+
+        WIRE_SAMPLE_PATHS.forEach((info) => {
+          const totalLen = info.el.getTotalLength();
+          for (let i = 0; i < info.count; i++) {
+            const node = createArrowDot();
+            el.layerCurrentDots.appendChild(node);
+            currentMarkers.push({
+              path: info.el,
+              totalLen,
+              offset: (i / info.count + info.phaseBase) % 1,
+              node
+            });
+          }
+        });
+
+        // Markers traveling along front copper strands so students unmistakably see UP/DOWN coil current
+        const coilMarkerCols = 6;
+        for (let i = 0; i < coilMarkerCols; i++) {
+          const node = createArrowDot();
+          el.layerCurrentDots.appendChild(node);
+          coilCurrentMarkers.push({
+            colIndex: i,
+            totalCols: coilMarkerCols,
+            offset: (i * 0.23) % 1,
+            node
+          });
+        }
+      }
+
+      let currentPhase = 0;
+      function stepCurrentFlow(dt) {
+        if (!state.powerOn) {
+          for (const m of currentMarkers) m.node.setAttribute("opacity", "0");
+          for (const m of coilCurrentMarkers) m.node.setAttribute("opacity", "0");
+          return;
+        }
+
+        // Speed scales clearly with battery count (2 batteries = noticeably faster!)
+        const speed = state.batteries === 2 ? 0.62 : 0.34;
+        currentPhase = (currentPhase + dt * speed) % 1;
+
+        // Wire direction:
+        // polarity === +1 (left +, right -):
+        //   wireLeft path goes (306,206)->(338,426) [coil->battery+], so current flows REVERSE (1 -> 0)
+        //   wireRight path goes (576,426)->(614,206) [switch->coil], so current flows REVERSE (1 -> 0)
+        //   wireMid path goes (458,426)->(504,426) [battery- -> switch], so current flows REVERSE (1 -> 0)
+        // polarity === -1 (left -, right +):
+        //   All three flow FORWARD (0 -> 1)!
+        const forwardOnPath = state.polarity === -1;
+
+        for (const m of currentMarkers) {
+          const tRaw = (m.offset + currentPhase) % 1;
+          const t = forwardOnPath ? tRaw : (1 - tRaw);
+          const dist = Math.max(0.01, Math.min(m.totalLen - 0.01, t * m.totalLen));
+          const p = m.path.getPointAtLength(dist);
+          const p2 = m.path.getPointAtLength(Math.min(m.totalLen, dist + 1.5));
+          const p1 = m.path.getPointAtLength(Math.max(0, dist - 1.5));
+          let angle = Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI);
+          if (!forwardOnPath) angle += 180;
+
+          m.node.setAttribute("transform", `translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+          m.node.setAttribute("opacity", "1");
+        }
+
+        // Front coil markers:
+        // polarity === +1: current goes TOP -> BOTTOM (DOWN ↓, angle 90°)
+        // polarity === -1: current goes BOTTOM -> TOP (UP ↑, angle -90°)
+        const coilSpeedPhase = (currentPhase * 1.45) % 1;
+        const goingDown = state.polarity === 1;
+        const coilSpan = COIL_X_END - COIL_X_START;
+        const angle = goingDown ? 90 : -90;
+
+        for (const m of coilCurrentMarkers) {
+          const u = (m.offset + coilSpeedPhase) % 1;
+          const frac = goingDown ? u : (1 - u);
+          const x = COIL_X_START + ((m.colIndex + 0.5) / m.totalCols) * coilSpan + frac * 3;
+          const y = (COIL_Y_TOP + 6) + frac * (COIL_Y_BOTTOM - COIL_Y_TOP - 12);
+          m.node.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${angle})`);
+          m.node.setAttribute("opacity", "1");
+        }
+      }
+
+      // -----------------------------
+      // 10. Compass Spring Physics (Smooth 90° / 180° swing!)
+      // -----------------------------
+      let needleAngle = 0;
+      let needleVel = 0;
+
+      function stepCompasses(dt) {
+        const target = getCompassAngleDeg();
+        // Spring-damper for realistic crisp needle swing + tiny overshoot settle
+        const stiffness = state.powerOn ? 90 : 38;
+        const damping = state.powerOn ? 10 : 7.5;
+        const acc = (target - needleAngle) * stiffness - needleVel * damping;
+        needleVel += acc * dt;
+        needleAngle += needleVel * dt;
+
+        // Tiny shimmer when powered on to feel alive
+        const wobble = state.powerOn ? Math.sin(performance.now() * 0.008) * 0.45 : 0;
+        const display = (needleAngle + wobble).toFixed(2);
+        el.needleLeft.setAttribute("transform", `rotate(${display})`);
+        el.needleRight.setAttribute("transform", `rotate(${display})`);
+      }
+
+      // -----------------------------
+      // 11. UI Synchronization
+      // -----------------------------
+      function updateMissions() {
+        if (state.powerOn) {
+          state.missions.power = true;
+          if (state.polarity === 1) state.seenPosOn = true;
+          if (state.polarity === -1) state.seenNegOn = true;
+          if (state.seenPosOn && state.seenNegOn) state.missions.reverse = true;
+          if (getTargetClipCount() >= 16) state.missions.strong = true;
+        }
+        const distinctTurnsRecorded = new Set(
+          state.logs.filter((r) => r.powerOn).map((r) => r.turns)
+        );
+        if (distinctTurnsRecorded.size >= 2) state.missions.record = true;
+
+        let doneCount = 0;
+        document.querySelectorAll(".mission-item").forEach((item) => {
+          const key = item.dataset.mission;
+          const isDone = Boolean(state.missions[key]);
+          item.classList.toggle("done", isDone);
+          item.querySelector(".mission-check").textContent = isDone ? "✓" : "";
+          if (isDone) doneCount++;
+        });
+        el.missionProgress.textContent = `任務 ${doneCount} / 4`;
+      }
+
+      function updateUI() {
+        const on = state.powerOn;
+        const leftPole = getLeftPole();
+        const rightPole = getRightPole();
+        const clipCount = getTargetClipCount();
+        const polText = state.polarity === 1 ? "左 ＋ / 右 −" : "左 − / 右 ＋";
+        const polShort = state.polarity === 1 ? "左正右負" : "左負右正";
+
+        // Status banner
+        el.statusLight.classList.toggle("on", on);
+        if (!on) {
+          el.statusText.textContent = "目前狀態：斷電中（無磁力，指北針指向北）";
+        } else {
+          const dirDesc = state.polarity === 1 ? "指北針紅針向右偏轉（東）" : "指北針紅針向左偏轉（西）";
+          el.statusText.textContent = `目前狀態：通電中！${dirDesc}，吸起 ${clipCount} 支迴紋針`;
+        }
+
+        // Switch SVG
+        if (on) {
+          el.switchArm.setAttribute("transform", "rotate(0, -30, 0)");
+          el.switchKnob.setAttribute("fill", "#10b981");
+          el.switchKnob.setAttribute("stroke", "#047857");
+          el.switchLabel.textContent = "開關：已通電";
+          el.switchLabel.setAttribute("fill", "#059669");
+          el.switchLabelSub.textContent = "（點我斷開）";
+          el.switchLabelSub.setAttribute("fill", "#059669");
+        } else {
+          el.switchArm.setAttribute("transform", "rotate(-38, -30, 0)");
+          el.switchKnob.setAttribute("fill", "#dc2626");
+          el.switchKnob.setAttribute("stroke", "#7f1d1d");
+          el.switchLabel.textContent = "開關：斷開";
+          el.switchLabel.setAttribute("fill", "#dc2626");
+          el.switchLabelSub.textContent = "（點我通電）";
+          el.switchLabelSub.setAttribute("fill", "#dc2626");
+        }
+
+        // Coil direction badge
+        if (on) {
+          el.coilDirBadge.setAttribute("opacity", "1");
+          el.coilDirText.textContent = state.polarity === 1 ? "前側線圈電流：↓ 向下" : "前側線圈電流：↑ 向上";
+        } else {
+          el.coilDirBadge.setAttribute("opacity", "0");
+        }
+
+        // Pole badges on iron rod
+        const stylePole = (bg, txt, pole) => {
+          if (!pole) {
+            bg.setAttribute("fill", "#e2e8f0");
+            bg.setAttribute("stroke", "#64748b");
+            txt.setAttribute("fill", "#475569");
+            txt.textContent = "—";
+          } else if (pole === "N") {
+            bg.setAttribute("fill", "#fee2e2");
+            bg.setAttribute("stroke", "#dc2626");
+            txt.setAttribute("fill", "#dc2626");
+            txt.textContent = "N";
+          } else {
+            bg.setAttribute("fill", "#dbeafe");
+            bg.setAttribute("stroke", "#2563eb");
+            txt.setAttribute("fill", "#2563eb");
+            txt.textContent = "S";
+          }
+        };
+        stylePole(el.poleLeftBg, el.poleLeftText, leftPole);
+        stylePole(el.poleRightBg, el.poleRightText, rightPole);
+
+        // Force callout labels between poles and compasses
+        if (on) {
+          el.forceLeft.setAttribute("opacity", "1");
+          el.forceRight.setAttribute("opacity", "1");
+          if (state.polarity === 1) {
+            // Left end S attracts compass red N; Right end N repels compass red N
+            el.forceLeftText.textContent = "吸引 N 針";
+            el.forceLeftText.setAttribute("fill", "#2563eb");
+            el.forceRightText.textContent = "排斥 N 針";
+            el.forceRightText.setAttribute("fill", "#dc2626");
+            el.compassLeftSub.textContent = "被 S 極吸引 → 東";
+            el.compassRightSub.textContent = "被 N 極排斥 → 東";
+          } else {
+            // Left end N repels compass red N; Right end S attracts compass red N
+            el.forceLeftText.textContent = "排斥 N 針";
+            el.forceLeftText.setAttribute("fill", "#dc2626");
+            el.forceRightText.textContent = "吸引 N 針";
+            el.forceRightText.setAttribute("fill", "#2563eb");
+            el.compassLeftSub.textContent = "被 N 極排斥 ← 西";
+            el.compassRightSub.textContent = "被 S 極吸引 ← 西";
+          }
+        } else {
+          el.forceLeft.setAttribute("opacity", "0");
+          el.forceRight.setAttribute("opacity", "0");
+          el.compassLeftSub.textContent = "紅針朝北";
+          el.compassRightSub.textContent = "紅針朝北";
+        }
+
+        // Right-hand rule drawer text
+        el.rhrDrawer.classList.toggle("open", state.showRHR);
+        if (!on) {
+          el.rhrDynamic.textContent = "目前尚未通電，請先按下「通電」觀察喔！";
+        } else if (state.polarity === 1) {
+          el.rhrDynamic.textContent = "現在：前側線圈電流 ↓ 向下 → 大拇指指向右邊（右端是 N 極，左端是 S 極）";
+        } else {
+          el.rhrDynamic.textContent = "現在：前側線圈電流 ↑ 向上 → 大拇指指向左邊（左端是 N 極，右端是 S 極）";
+        }
+
+        // Live telemetry readout strip
+        el.statPolarity.textContent = polText;
+        el.statPoles.textContent = on ? `左 ${leftPole} / 右 ${rightPole}` : "無磁力";
+        el.statCompass.textContent = on
+          ? (state.polarity === 1 ? "向右 →（東）" : "向左 ←（西）")
+          : "指向北 ↑（無偏轉）";
+        el.statClips.textContent = `${clipCount} 支`;
+
+        // Control Panel buttons & badges
+        el.badgePower.textContent = on ? "通電中" : "斷電";
+        el.btnPower.className = `big-btn ${on ? "btn-power-on" : "btn-power-off"}`;
+        el.btnPower.setAttribute("aria-pressed", String(on));
+        el.btnPowerIcon.textContent = on ? "⚡" : "⏻";
+        el.btnPowerLabel.textContent = on ? "通電中（點我斷電）" : "按下通電";
+
+        el.badgePolarity.textContent = polShort;
+        el.badgeTurns.textContent = `${state.turns} 圈`;
+        el.badgeBats.textContent = `${state.batteries} 顆`;
+
+        [20, 40, 60].forEach((t) => {
+          const btn = document.getElementById(`btn-turns-${t}`);
+          const active = state.turns === t;
+          btn.classList.toggle("selected-copper", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+
+        [1, 2].forEach((b) => {
+          const btn = document.getElementById(`btn-bat-${b}`);
+          const active = state.batteries === b;
+          btn.classList.toggle("selected-blue", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+
+        // Header toggles
+        el.btnToggleField.classList.toggle("active", state.showField);
+        el.btnToggleField.setAttribute("aria-pressed", String(state.showField));
+        el.btnToggleHand.classList.toggle("active", state.showRHR);
+        el.btnToggleHand.setAttribute("aria-pressed", String(state.showRHR));
+        el.btnToggleSound.classList.toggle("active", state.soundOn);
+        el.btnToggleSound.setAttribute("aria-pressed", String(state.soundOn));
+        el.btnToggleSound.innerHTML = `<span aria-hidden="true">${state.soundOn ? "🔊" : "🔇"}</span> 音效`;
+
+        // Record preview line
+        el.recordPreview.textContent =
+          `目前組合：${on ? "通電" : "斷電"}・${polShort}・${state.turns} 圈・${state.batteries} 顆電池 → ${clipCount} 支迴紋針`;
+
+        renderCoil();
+        renderBatteries();
+        renderFieldLines();
+        updateClipTargets();
+        updateMissions();
+      }
+
+      // -----------------------------
+      // 12. Experiment Log Table
+      // -----------------------------
+      function renderLogTable(highlightLast) {
+        el.logCount.textContent = `已記 ${state.logs.length} 筆`;
+        if (state.logs.length === 0) {
+          el.logBody.innerHTML = `<tr class="empty-row"><td colspan="9">還沒有紀錄喔！調整好開關、電池與線圈後，按下「記錄這次實驗結果」。</td></tr>`;
+          el.conclusionHint.textContent = "💡 小提示：試著固定「1 顆電池」，分別記錄 20、40、60 圈的結果來比較！";
+          return;
+        }
+
+        el.logBody.innerHTML = "";
+        state.logs.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          if (highlightLast && idx === state.logs.length - 1) tr.classList.add("new-row");
+
+          const statusPill = row.powerOn
+            ? `<span class="pill pill-on">通電</span>`
+            : `<span class="pill pill-off">斷電</span>`;
+          const polPill = row.polarity === 1
+            ? `<span class="pill pill-red">左＋右−</span>`
+            : `<span class="pill pill-blue">左−右＋</span>`;
+          const poleText = row.powerOn ? `左 ${row.leftPole} 右 ${row.rightPole}` : "無磁力";
+          const compassText = row.powerOn
+            ? (row.polarity === 1 ? "向右（東）→" : "← 向左（西）")
+            : "指向北 ↑";
+
+          tr.innerHTML = `
+            <td>#${idx + 1}</td>
+            <td>${statusPill}</td>
+            <td>${polPill}</td>
+            <td>${row.turns} 圈</td>
+            <td>${row.batteries} 顆</td>
+            <td>${poleText}</td>
+            <td>${compassText}</td>
+            <td><span class="pill pill-amber">${row.clips} 支</span></td>
+            <td><button class="del-row-btn" type="button" data-idx="${idx}" title="刪除此筆" aria-label="刪除第 ${idx + 1} 筆紀錄">✕</button></td>
+          `;
+          el.logBody.appendChild(tr);
+        });
+
+        // Smart classroom conclusion helper based on logged data
+        const powered = state.logs.filter((r) => r.powerOn);
+        const turnSet = new Set(powered.map((r) => r.turns));
+        const batSet = new Set(powered.map((r) => r.batteries));
+        const polSet = new Set(powered.map((r) => r.polarity));
+
+        if (turnSet.size >= 2 && batSet.size >= 2 && polSet.size >= 2) {
+          el.conclusionHint.textContent = "🎉 太棒了！你已收集完整數據：圈數越多、串聯電池越多磁力越強；正負極互換會讓磁極反轉！";
+        } else if (turnSet.size >= 2) {
+          el.conclusionHint.textContent = "✨ 好發現！從表格可以看出：線圈圈數越多，吸起的迴紋針數量就越多喔！";
+        } else if (batSet.size >= 2) {
+          el.conclusionHint.textContent = "✨ 好發現！串聯 2 顆電池時電流更大，吸起的迴紋針數量變成 2 倍！";
+        } else if (polSet.size >= 2) {
+          el.conclusionHint.textContent = "✨ 好發現！交換電池正負極後，指北針偏轉方向和 N/S 極剛好相反！";
+        } else {
+          el.conclusionHint.textContent = "💡 再多試幾組不同條件（圈數、電池顆數、正負極交換）並記錄下來，更容易看出規律喔！";
+        }
+      }
+
+      function recordCurrentExperiment() {
+        const entry = {
+          powerOn: state.powerOn,
+          polarity: state.polarity,
+          turns: state.turns,
+          batteries: state.batteries,
+          leftPole: getLeftPole(),
+          rightPole: getRightPole(),
+          clips: getTargetClipCount()
+        };
+        state.logs.push(entry);
+        playSound("record");
+        renderLogTable(true);
+        updateMissions();
+        showToast(`✅ 已記錄第 ${state.logs.length} 筆實驗！（${entry.clips} 支迴紋針）`);
+      }
+
+      // -----------------------------
+      // 13. Quick Concept Quiz
+      // -----------------------------
+      const QUIZ = [
+        {
+          q: "只交換電池的「正負極方向」，電磁鐵會發生什麼變化？",
+          options: [
+            "電磁鐵會吸起兩倍的迴紋針",
+            "兩端 N/S 極互換，指北針反轉 180°",
+            "磁力會完全消失"
+          ],
+          answer: 1,
+          explain: "答對了！交換正負極會改變電流方向，讓電磁鐵的 N/S 極互換，指北針也跟著反向偏轉 180°。"
+        },
+        {
+          q: "使用同一顆電池時，線圈從「20 圈」增加到「60 圈」，磁力會怎麼樣？",
+          options: [
+            "磁力變弱，吸起更少迴紋針",
+            "磁力完全沒有改變",
+            "磁力變強，吸起的迴紋針變 3 倍"
+          ],
+          answer: 2,
+          explain: "答對了！電池相同時，線圈圈數越多，電磁鐵的磁力越強（60 圈是 20 圈的 3 倍喔！）。"
+        },
+        {
+          q: "想讓電磁鐵一次吸起最多（24 支）迴紋針，應該怎麼接？",
+          options: [
+            "60 圈線圈 ＋ 2 顆串聯電池（通電）",
+            "20 圈線圈 ＋ 2 顆串聯電池（通電）",
+            "60 圈線圈 ＋ 1 顆電池（斷電）"
+          ],
+          answer: 0,
+          explain: "太聰明了！把「圈數調到最多（60 圈）」又「串聯 2 顆電池」通電，就能產生最強的磁力！"
+        }
+      ];
+      let quizIdx = 0;
+
+      function renderQuiz() {
+        const item = QUIZ[quizIdx];
+        el.quizIndex.textContent = `第 ${quizIdx + 1} / ${QUIZ.length} 題`;
+        el.quizQuestion.textContent = item.q;
+        el.quizOptions.innerHTML = "";
+        el.quizFeedback.className = "quiz-feedback";
+        el.quizFeedback.textContent = "";
+        el.btnQuizNext.style.display = "none";
+
+        item.options.forEach((optText, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-opt";
+          btn.textContent = optText;
+          btn.addEventListener("click", () => {
+            const all = el.quizOptions.querySelectorAll(".quiz-opt");
+            all.forEach((b) => (b.disabled = true));
+            if (i === item.answer) {
+              btn.classList.add("correct");
+              el.quizFeedback.className = "quiz-feedback show ok";
+              el.quizFeedback.textContent = `🌟 ${item.explain}`;
+              playSound("win");
+            } else {
+              btn.classList.add("wrong");
+              all[item.answer].classList.add("correct");
+              el.quizFeedback.className = "quiz-feedback show bad";
+              el.quizFeedback.textContent = "差一點點！可以再觀察上面的實驗結果，正確答案已用綠色標出來囉。";
+              playSound("off");
+            }
+            el.btnQuizNext.style.display = "inline-flex";
+            el.btnQuizNext.textContent = quizIdx === QUIZ.length - 1 ? "再挑戰一次 ↺" : "下一題 →";
+          });
+          el.quizOptions.appendChild(btn);
+        });
+      }
+
+      // -----------------------------
+      // 14. Wire Event Listeners
+      // -----------------------------
+      function togglePower() {
+        state.powerOn = !state.powerOn;
+        playSound(state.powerOn ? "on" : "off");
+        updateUI();
+        if (state.powerOn) {
+          showToast(`⚡ 已通電！吸起 ${getTargetClipCount()} 支迴紋針`);
+        } else {
+          showToast("已斷電！迴紋針全部掉落了");
+        }
+      }
+
+      function swapPolarity() {
+        state.polarity = -state.polarity;
+        playSound("flip");
+        updateUI();
+        const dir = state.polarity === 1 ? "左正右負（右 N 左 S）" : "左負右正（左 N 右 S）";
+        showToast(state.powerOn ? `⇄ 已交換正負極！${dir}` : `⇄ 電池已翻轉為：${state.polarity === 1 ? "左正右負" : "左負右正"}`);
+      }
+
+      function setTurns(turns) {
+        if (state.turns === turns) return;
+        state.turns = turns;
+        playSound("click");
+        updateUI();
+        showToast(state.powerOn ? `線圈改為 ${turns} 圈 → 吸起 ${getTargetClipCount()} 支迴紋針` : `線圈已改為 ${turns} 圈`);
+      }
+
+      function setBatteries(count) {
+        if (state.batteries === count) return;
+        state.batteries = count;
+        playSound("click");
+        updateUI();
+        showToast(state.powerOn ? `電池改為 ${count} 顆 → 吸起 ${getTargetClipCount()} 支迴紋針` : `電池已改為 ${count} 顆`);
+      }
+
+      el.btnPower.addEventListener("click", togglePower);
+      el.svgSwitch.addEventListener("click", togglePower);
+      el.svgSwitch.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          togglePower();
+        }
+      });
+
+      el.btnPolarity.addEventListener("click", swapPolarity);
+      el.btnTurns20.addEventListener("click", () => setTurns(20));
+      el.btnTurns40.addEventListener("click", () => setTurns(40));
+      el.btnTurns60.addEventListener("click", () => setTurns(60));
+      el.btnBat1.addEventListener("click", () => setBatteries(1));
+      el.btnBat2.addEventListener("click", () => setBatteries(2));
+
+      el.btnRecord.addEventListener("click", recordCurrentExperiment);
+
+      el.btnClearLog.addEventListener("click", () => {
+        if (state.logs.length === 0) return;
+        state.logs = [];
+        playSound("click");
+        renderLogTable(false);
+        updateMissions();
+        showToast("已清空實驗紀錄表");
+      });
+
+      el.logBody.addEventListener("click", (e) => {
+        const btn = e.target.closest(".del-row-btn");
+        if (!btn) return;
+        const idx = Number(btn.dataset.idx);
+        if (!Number.isNaN(idx)) {
+          state.logs.splice(idx, 1);
+          playSound("click");
+          renderLogTable(false);
+          updateMissions();
+        }
+      });
+
+      el.btnToggleField.addEventListener("click", () => {
+        state.showField = !state.showField;
+        playSound("click");
+        renderFieldLines();
+        el.btnToggleField.classList.toggle("active", state.showField);
+        el.btnToggleField.setAttribute("aria-pressed", String(state.showField));
+      });
+
+      el.btnToggleHand.addEventListener("click", () => {
+        state.showRHR = !state.showRHR;
+        playSound("click");
+        el.rhrDrawer.classList.toggle("open", state.showRHR);
+        el.btnToggleHand.classList.toggle("active", state.showRHR);
+        el.btnToggleHand.setAttribute("aria-pressed", String(state.showRHR));
+      });
+
+      el.btnToggleSound.addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        updateUI();
+        if (state.soundOn) playSound("click");
+      });
+
+      el.btnReset.addEventListener("click", () => {
+        state.powerOn = false;
+        state.polarity = 1;
+        state.turns = 20;
+        state.batteries = 1;
+        playSound("off");
+        updateUI();
+        showToast("已重置實驗裝置");
+      });
+
+      el.btnQuizNext.addEventListener("click", () => {
+        quizIdx = (quizIdx + 1) % QUIZ.length;
+        playSound("click");
+        renderQuiz();
+      });
+
+      // -----------------------------
+      // 15. Main Animation Loop
+      // -----------------------------
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+        lastTs = ts;
+        const timeSec = ts / 1000;
+
+        stepCurrentFlow(dt);
+        stepCompasses(dt);
+        stepPaperclips(dt, timeSec);
+
+        requestAnimationFrame(frame);
+      }
+
+      // Initialize everything
+      initPaperclips();
+      initCurrentMarkers();
+      renderQuiz();
+      updateUI();
+      renderLogTable(false);
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
